@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
         index="03"
         kicker="PROJECTS"
         title="Summary Systems"
-        subtitle="Slide horizontally to inspect case studies across healthcare IT, microservices, and hybrid web architecture."
+        subtitle="Click to see more detail about project across healthcare IT, microservices, and hybrid web architecture."
         :projects="programmerProjects"
         @select-project="openProjectModal"
       />
