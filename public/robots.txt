@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /engineering
+Allow: /programmer
+Allow: /personal
+Disallow: /login
+Disallow: /studio
+Disallow: /api

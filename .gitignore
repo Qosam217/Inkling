@@ -12,6 +12,18 @@ dist
 dist-ssr
 *.local
 
+# Nuxt / Nitro / Vercel
+.nuxt
+.output
+.nitro
+.cache
+.vercel
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -199,7 +199,7 @@ export const education = [
       'Research Assistant at Sustainable Energy Research Group.',
       'Laboratory Assitant at Programming Course.'
     ],
-    tags: ['GPA 3.12/4.00', 'Monte Carlo Simulation', 'Computational Engineering', 'Nuclear Reactor Analysis', 'Process Engineering', 'Radiation Safety', 'Process Engineering']
+    tags: ['GPA 3.12/4.00', 'Monte Carlo Simulation', 'Computational Engineering', 'Nuclear Reactor Analysis', 'Process Engineering', 'Radiation Safety']
   },
   {
     id: 'edu-sma',
@@ -209,9 +209,7 @@ export const education = [
     location: 'Madiun, Indonesia',
     summary:
       '',
-    highlights: [
-      ''
-    ],
+    highlights: [],
     //tags: ['GPA 3.86 / 4.00', 'Cum Laude', 'Software Engineering', 'HCI']
   },
 ]
