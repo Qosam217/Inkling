@@ -120,7 +120,7 @@ button {
 
 /* Shared Section Rhythm */
 .section {
-  padding: clamp(4.5rem, 8.5vw, 7rem) 0;
+  padding: clamp(2.25rem, 4.25vw, 3.5rem) 0;
   position: relative;
   scroll-margin-top: 24px;
 }
@@ -299,7 +299,7 @@ button {
   }
 
   .section {
-    padding: 3.75rem 0;
+    padding: 1.875rem 0;
   }
 }
 

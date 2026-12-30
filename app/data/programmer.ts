@@ -13,15 +13,14 @@ export const programmerProfile: PortfolioProfile = {
   firstName: 'Qosam',
   lastName: 'Imaduddin',
   eyebrow: 'Software Engineer',
-  tagline: 'Engineering adaptable full-stack systems, secure APIs, and containerized microservices that power complex operational workflows.',
+  tagline: 'Full-Stack Engineer',
   summary: [
-    'Reliable software systems do more than ship isolated features; they unify core applications, data layers, and third-party services into one cohesive architecture. Across enterprise web platforms and modular backends, my work brings together ASP.NET MVC, .NET APIs, Java Spring Boot, and Dockerized Node.js microservices to turn intricate business logic into clean, production-ready solutions.',
-    'That engineering discipline carries through the entire SDLC: tuning relational queries in MSSQL Server and PostgreSQL, upholding clean code through peer reviews, and driving releases across SIT and UAT to deliver maintainable architectures adaptable to any business domain.',
+    'Engineering adaptable full-stack systems, secure APIs, and containerized microservices. I turn complex business logic into cohesive, production-ready architectures using ASP.NET MVC, .NET, Java Spring Boot, Node.js (Docker), and tuned MSSQL/PostgreSQL databases—from clean design through SIT and UAT.'
   ],
   location: 'Indonesian · Open to Global Remote',
   portrait: '/images/portrait.jpg',
   portraitAlt: 'Portrait of Qosam Imaduddin, Software Engineer',
-  portraitCaption: 'Focused on software development',
+  portraitCaption: '',
   email: 'qosamimaduddin7@gmail.com',
   resumeUrl: '/Qosam_Imaduddin_Resume.txt',
   resumeLabel: 'Resume',

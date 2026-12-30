@@ -149,25 +149,6 @@ onBeforeUnmount(() => {
           <span class="counter-sep">/</span>
           <span>{{ formattedTotal }}</span>
         </span>
-
-        <div class="slider-arrows">
-          <button
-            type="button"
-            class="arrow-btn"
-            aria-label="Previous project"
-            @click="goPrev"
-          >
-            <ChevronLeft :size="17" :stroke-width="1.8" />
-          </button>
-          <button
-            type="button"
-            class="arrow-btn"
-            aria-label="Next project"
-            @click="goNext"
-          >
-            <ChevronRight :size="17" :stroke-width="1.8" />
-          </button>
-        </div>
       </div>
     </div>
 
@@ -176,19 +157,30 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else>
-      <div
-        ref="trackRef"
-        class="projects-track"
-        :class="{ 'is-dragging': isDragging }"
-        role="region"
-        aria-label="Projects horizontal slider"
-        tabindex="0"
-        @scroll.passive="updateActiveIndex"
-        @pointerdown="onPointerDown"
-        @pointermove="onPointerMove"
-        @keydown.left.prevent="goPrev"
-        @keydown.right.prevent="goNext"
-      >
+      <div class="slider-stage">
+        <button
+          v-if="projects.length > 1"
+          type="button"
+          class="arrow-btn arrow-btn-prev"
+          aria-label="Previous project"
+          @click="goPrev"
+        >
+          <ChevronLeft :size="18" :stroke-width="1.8" />
+        </button>
+
+        <div
+          ref="trackRef"
+          class="projects-track"
+          :class="{ 'is-dragging': isDragging }"
+          role="region"
+          aria-label="Projects horizontal slider"
+          tabindex="0"
+          @scroll.passive="updateActiveIndex"
+          @pointerdown="onPointerDown"
+          @pointermove="onPointerMove"
+          @keydown.left.prevent="goPrev"
+          @keydown.right.prevent="goNext"
+        >
         <article
           v-for="project in projects"
           :key="project.id"
@@ -213,18 +205,6 @@ onBeforeUnmount(() => {
               <Play :size="10" :stroke-width="2" fill="currentColor" aria-hidden="true" />
               <span>{{ project.videoDuration }}</span>
             </span>
-          </div>
-
-          <div v-else class="slide-spec-banner" aria-hidden="true">
-            <div class="spec-banner-top">
-              <span class="spec-index">{{ project.index }}</span>
-              <span class="spec-badge">{{ project.category }}</span>
-            </div>
-            <ul v-if="project.specLines?.length" class="spec-lines">
-              <li v-for="(line, lIdx) in project.specLines" :key="lIdx">
-                {{ line }}
-              </li>
-            </ul>
           </div>
 
           <div class="slide-body">
@@ -252,7 +232,30 @@ onBeforeUnmount(() => {
               </li>
             </ul>
           </div>
+
+          <!-- <div v-if="!project.image" class="slide-spec-banner" aria-hidden="true">
+            <div class="spec-banner-top">
+              <span class="spec-index">{{ project.index }}</span>
+              <span class="spec-badge">{{ project.category }}</span>
+            </div>
+            <ul v-if="project.specLines?.length" class="spec-lines">
+              <li v-for="(line, lIdx) in project.specLines" :key="lIdx">
+                {{ line }}
+              </li>
+            </ul>
+          </div> -->
         </article>
+        </div>
+
+        <button
+          v-if="projects.length > 1"
+          type="button"
+          class="arrow-btn arrow-btn-next"
+          aria-label="Next project"
+          @click="goNext"
+        >
+          <ChevronRight :size="18" :stroke-width="1.8" />
+        </button>
       </div>
 
       <div class="slider-dots" role="tablist" aria-label="Choose project slide">
@@ -306,22 +309,24 @@ onBeforeUnmount(() => {
   opacity: 0.45;
 }
 
-.slider-arrows {
-  display: inline-flex;
+.slider-stage {
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.85rem;
 }
 
 .arrow-btn {
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-medium);
   color: var(--text-secondary);
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s var(--ease-out);
 }
 
 .arrow-btn:hover {
@@ -330,13 +335,19 @@ onBeforeUnmount(() => {
   color: var(--text-primary);
 }
 
+.arrow-btn:active {
+  transform: scale(0.95);
+}
+
 .projects-track {
+  flex: 1;
+  min-width: 0;
   display: flex;
   gap: 1.5rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  padding: 0.25rem 0.15rem 1rem;
+  padding: 0.25rem 0.15rem;
   cursor: grab;
   scrollbar-width: none;
 }
@@ -402,8 +413,8 @@ onBeforeUnmount(() => {
 
 .slide-spec-banner {
   padding: 1.25rem 1.45rem;
-  background: linear-gradient(180deg, #141412 0%, #171715 100%);
-  border-bottom: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, #171715 0%, #141412 100%);
+  border-top: 1px solid var(--border-subtle);
   min-height: 152px;
   display: flex;
   flex-direction: column;
@@ -519,9 +530,10 @@ onBeforeUnmount(() => {
 }
 
 .slider-dots {
-  margin-top: 1.1rem;
+  margin-top: 1.5rem;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
 }
 
@@ -539,8 +551,17 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 768px) {
+  .slider-stage {
+    gap: 0.5rem;
+  }
+
   .project-slide {
     flex: 0 0 88%;
+  }
+
+  .arrow-btn {
+    width: 34px;
+    height: 34px;
   }
 }
 </style>

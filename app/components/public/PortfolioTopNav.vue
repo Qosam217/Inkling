@@ -2,8 +2,8 @@
 const route = useRoute()
 
 const navLinks = [
-  { to: '/engineering', label: 'Engineering' },
   { to: '/programmer', label: 'Programmer' },
+  { to: '/engineer', label: 'Engineer' },
   { to: '/personal', label: 'Personal' },
 ]
 

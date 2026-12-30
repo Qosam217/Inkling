@@ -184,7 +184,7 @@ const emit = defineEmits<{
 
 .hero-name {
   font-family: var(--font-display);
-  font-size: clamp(2.7rem, 5.4vw, 4.2rem);
+  font-size: clamp(2.025rem, 4.05vw, 3.15rem);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.03em;
@@ -223,24 +223,24 @@ const emit = defineEmits<{
 }
 
 .metrics-strip {
-  margin-top: 1.85rem;
-  padding: 1.2rem 0;
+  margin-top: 1.48rem;
+  padding: 0.96rem 0;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 1rem;
 }
 
 .metric-item {
   display: flex;
   flex-direction: column-reverse;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .metric-value {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  font-size: clamp(1.16rem, 1.84vw, 1.52rem);
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -250,7 +250,7 @@ const emit = defineEmits<{
 
 .metric-label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.576rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;

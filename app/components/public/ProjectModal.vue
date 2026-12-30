@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
               <div v-if="project.videoUrl" class="video-stage">
                 <iframe
                   v-if="project.videoType === 'embed'"
-                  :key="project.videoUrl"
+                  :key="`embed-${project.videoUrl}`"
                   :src="project.videoUrl"
                   :title="`${project.title} preview`"
                   class="video-player"
@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
                 <video
                   v-else
                   ref="videoRef"
-                  :key="project.videoUrl"
+                  :key="`video-${project.videoUrl}`"
                   class="video-player"
                   :poster="project.image"
                   controls
@@ -160,13 +160,6 @@ onBeforeUnmount(() => {
                 >
                   <source :src="project.videoUrl" type="video/mp4" />
                 </video>
-              </div>
-
-              <div v-else-if="project.specLines?.length" class="spec-stage">
-                <p class="spec-stage-label">SYSTEM SUMMARY</p>
-                <ul class="spec-stage-lines">
-                  <li v-for="(line, idx) in project.specLines" :key="idx">{{ line }}</li>
-                </ul>
               </div>
 
               <div class="modal-body">
@@ -214,6 +207,13 @@ onBeforeUnmount(() => {
                     </li>
                   </ul>
                 </div>
+              </div>
+
+              <div v-if="!project.videoUrl && project.specLines?.length" class="spec-stage">
+                <p class="spec-stage-label">SYSTEM SUMMARY</p>
+                <ul class="spec-stage-lines">
+                  <li v-for="(line, idx) in project.specLines" :key="idx">{{ line }}</li>
+                </ul>
               </div>
             </div>
 
@@ -361,7 +361,7 @@ onBeforeUnmount(() => {
 .spec-stage {
   padding: 1.4rem clamp(1.35rem, 2.8vw, 2rem);
   background-color: #141412;
-  border-bottom: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .spec-stage-label {
