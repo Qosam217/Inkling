@@ -1,0 +1,24 @@
+# DEVELOPMENT_TASKLIST.md
+
+- [ ] **Fase 0 — Audit & Fondasi Nuxt**
+  - [ ] Audit aset dan konten dari repo Vue + Vite lama.
+  - [ ] Inisialisasi Nuxt 3 + `routeRules` (`prerender` untuk `/`, `/engineering`, `/programmer`, `/personal`; `ssr` untuk `/login`, `/studio/**`, `/api/studio/**`).
+  - [ ] Pasang `.env.example` dan konfigurasi deploy Vercel.
+- [ ] **Fase 1 — 3 Portofolio Publik Statis**
+  - [ ] Bangun `/engineering`, `/programmer`, dan `/personal` tanpa koneksi Supabase.
+  - [ ] Tambahkan `noindex, nofollow` pada rute privat dan kecualikan dari `sitemap.xml`.
+- [ ] **Fase 2 — GitHub Actions Cron (24 Jam)**
+  - [ ] Buat workflow `.github/workflows/github-activity.yml` (`cron: "0 0 * * *"` + `workflow_dispatch`).
+  - [ ] Hasilkan `public/data/github-activity.json` dengan fallback ke snapshot lama saat error.
+  - [ ] Tampilkan widget aktivitas GitHub di `/programmer` dan `/personal`.
+- [ ] **Fase 3 — Auth Admin Tunggal & Server Guard**
+  - [ ] Matikan Sign Up di Supabase Auth; seed `admin_profiles`.
+  - [ ] Buat `/login` tanpa link/tombol register.
+  - [ ] Implementasi sesi cookie `HttpOnly` + middleware server untuk `/studio/**` dan `/api/studio/**`.
+- [ ] **Fase 4 — Studio: Postingan, Lampiran & Embed**
+  - [ ] CRUD `posts` (`thought` & `research`) dengan filter domain & status.
+  - [ ] Upload PDF/dataset ke bucket privat `studio-private-assets` + endpoint Signed URL berumur pendek.
+  - [ ] Validasi allowlist & `sandbox` untuk `external_embeds`.
+- [ ] **Fase 5 — Studio: Maintenance Tracker & QA**
+  - [ ] CRUD `maintenance_items` (`active`, `frozen`, `planned`, `completed`) — khusus privat.
+  - [ ] Uji akses tanpa login (`401/403`), verifikasi RLS lintas user, dan uji prerender publik di Vercel.
