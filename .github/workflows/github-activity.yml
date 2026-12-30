@@ -1,0 +1,43 @@
+name: Sync GitHub Activity Snapshot
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-github-activity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch & anonymize GitHub activity (with fallback)
+        env:
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          GITHUB_USERNAME: Qosam217
+          EXCLUDED_ORGS: ${{ secrets.EXCLUDED_ORGS }}
+          EXCLUDED_REPOS: ${{ secrets.EXCLUDED_REPOS }}
+          REPO_CATEGORY_MAP: ${{ secrets.REPO_CATEGORY_MAP }}
+          OUTPUT_PATH: public/data/github-activity.json
+        run: node scripts/fetch-github-activity.mjs
+
+      - name: Commit updated snapshot if changed
+        run: |
+          if git diff --quiet -- public/data/github-activity.json; then
+            echo "No changes in public/data/github-activity.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/github-activity.json
+          git commit -m "chore(data): update anonymized github activity snapshot"
+          git push

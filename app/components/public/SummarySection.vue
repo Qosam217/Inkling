@@ -1,42 +1,38 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowDownRight, Download, Mail, MapPin } from '@lucide/vue'
+import type { PortfolioProfile } from '~/data/types'
 
-defineProps({
-  profile: {
-    type: Object,
-    required: true
-  }
-})
+defineProps<{
+  profile: PortfolioProfile
+}>()
 
-const emit = defineEmits(['explore-projects'])
+const emit = defineEmits<{
+  explore: []
+}>()
 </script>
 
 <template>
   <section id="summary" class="section summary-section" aria-labelledby="summary-heading">
-    <div class="summary-grid">
-      <!-- Subject Portrait Column -->
-      <figure class="portrait-column">
+    <div class="summary-grid" :class="{ 'no-portrait': !profile.portrait }">
+      <figure v-if="profile.portrait" class="portrait-column">
         <div class="portrait-frame">
           <img
             :src="profile.portrait"
-            :alt="profile.portraitAlt"
+            :alt="profile.portraitAlt || profile.name"
             class="portrait-image"
             width="420"
             height="560"
             loading="eager"
           />
         </div>
-        <figcaption class="portrait-caption">
+        <figcaption v-if="profile.portraitCaption" class="portrait-caption">
           {{ profile.portraitCaption }}
         </figcaption>
       </figure>
 
-      <!-- Summary Content Column -->
       <div class="summary-content">
         <p class="summary-eyebrow">{{ profile.eyebrow }}</p>
-
         <h1 id="summary-heading" class="hero-name">{{ profile.name }}</h1>
-
         <p class="hero-tagline">{{ profile.tagline }}</p>
 
         <p class="hero-location">
@@ -50,41 +46,38 @@ const emit = defineEmits(['explore-projects'])
           </p>
         </div>
 
-        <!-- Clean Typographic Metrics Strip -->
-        <dl class="metrics-strip">
+        <dl v-if="profile.metrics.length" class="metrics-strip">
           <div v-for="metric in profile.metrics" :key="metric.label" class="metric-item">
             <dt class="metric-label">{{ metric.label }}</dt>
             <dd class="metric-value">{{ metric.value }}</dd>
           </div>
         </dl>
 
-        <!-- Primary Actions & Socials -->
         <div class="summary-actions">
           <button
-            id="btn-explore-projects"
+            v-if="profile.primaryCtaLabel"
             type="button"
             class="btn btn-primary"
-            @click="emit('explore-projects')"
+            @click="emit('explore')"
           >
-            <span>Selected Work</span>
+            <span>{{ profile.primaryCtaLabel }}</span>
             <ArrowDownRight :size="16" :stroke-width="2" />
           </button>
 
           <a
-            id="btn-download-cv"
+            v-if="profile.resumeUrl"
             :href="profile.resumeUrl"
             download
             class="btn btn-secondary"
           >
             <Download :size="15" :stroke-width="1.9" />
-            <span>Resume</span>
+            <span>{{ profile.resumeLabel || 'Resume' }}</span>
           </a>
 
           <div class="social-row" aria-label="Social links">
             <a
               v-for="social in profile.socials"
               :key="social.id"
-              :id="`social-link-${social.id}`"
               :href="social.href"
               :target="social.id === 'email' ? undefined : '_blank'"
               :rel="social.id === 'email' ? undefined : 'noopener noreferrer'"
@@ -134,21 +127,24 @@ const emit = defineEmits(['explore-projects'])
 
 <style scoped>
 .summary-section {
-  min-height: min(92vh, 840px);
+  min-height: min(86vh, 780px);
   display: flex;
   align-items: center;
-  padding-top: clamp(3.5rem, 6vw, 5.5rem);
+  padding-top: clamp(3rem, 5vw, 4.75rem);
 }
 
 .summary-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 5rem);
+  grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+  gap: clamp(2.25rem, 5.5vw, 4.5rem);
   align-items: center;
 }
 
-/* Portrait Column — natural photo, crisp hairline border, caption outside */
+.summary-grid.no-portrait {
+  grid-template-columns: 1fr;
+}
+
 .portrait-column {
   margin: 0;
 }
@@ -177,7 +173,6 @@ const emit = defineEmits(['explore-projects'])
   color: var(--text-muted);
 }
 
-/* Summary Content Column */
 .summary-eyebrow {
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -189,21 +184,21 @@ const emit = defineEmits(['explore-projects'])
 
 .hero-name {
   font-family: var(--font-display);
-  font-size: clamp(2.85rem, 5.8vw, 4.4rem);
+  font-size: clamp(2.7rem, 5.4vw, 4.2rem);
   font-weight: 400;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.03em;
   color: var(--text-primary);
   text-wrap: balance;
 }
 
 .hero-tagline {
-  margin-top: 1.05rem;
-  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  margin-top: 1rem;
+  font-size: clamp(1.04rem, 1.5vw, 1.18rem);
   font-weight: 400;
   line-height: 1.5;
   color: var(--text-primary);
-  max-width: 50ch;
+  max-width: 52ch;
 }
 
 .hero-location {
@@ -233,7 +228,7 @@ const emit = defineEmits(['explore-projects'])
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 1.25rem;
 }
 
@@ -245,7 +240,7 @@ const emit = defineEmits(['explore-projects'])
 
 .metric-value {
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -310,17 +305,12 @@ const emit = defineEmits(['explore-projects'])
   }
 
   .portrait-frame {
-    max-width: 320px;
+    max-width: 300px;
     aspect-ratio: 4 / 5;
   }
 }
 
 @media (max-width: 520px) {
-  .metrics-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
   .social-row {
     margin-left: 0;
   }

@@ -1,32 +1,15 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowDown } from '@lucide/vue'
+import type { TimelineItem } from '~/data/types'
 
-defineProps({
-  id: {
-    type: String,
-    required: true
-  },
-  index: {
-    type: String,
-    required: true
-  },
-  kicker: {
-    type: String,
-    required: true
-  },
-  title: {
-    type: String,
-    required: true
-  },
-  subtitle: {
-    type: String,
-    required: true
-  },
-  items: {
-    type: Array,
-    required: true
-  }
-})
+defineProps<{
+  id: string
+  index: string
+  kicker: string
+  title: string
+  subtitle: string
+  items: TimelineItem[]
+}>()
 </script>
 
 <template>
@@ -68,9 +51,9 @@ defineProps({
             <h3 class="entry-role">{{ item.role }}</h3>
             <p class="entry-org">{{ item.organization }}</p>
 
-            <p class="entry-summary">{{ item.summary }}</p>
+            <p v-if="item.summary" class="entry-summary">{{ item.summary }}</p>
 
-            <ul v-if="item.highlights?.length" class="entry-highlights">
+            <ul v-if="item.highlights.length" class="entry-highlights">
               <li v-for="(bullet, bIdx) in item.highlights" :key="bIdx">
                 {{ bullet }}
               </li>
@@ -103,7 +86,6 @@ defineProps({
   flex-direction: column;
 }
 
-/* Clean flat hairline downward timeline rail (no gradient) */
 .timeline-list::before {
   content: '';
   position: absolute;

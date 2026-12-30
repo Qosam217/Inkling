@@ -1,32 +1,46 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from '@lucide/vue'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import type { ProjectItem } from '~/data/types'
 
-const props = defineProps({
-  projects: {
-    type: Array,
-    required: true
-  }
-})
+const props = withDefaults(
+  defineProps<{
+    id?: string
+    index?: string
+    kicker?: string
+    title?: string
+    subtitle?: string
+    projects: ProjectItem[]
+  }>(),
+  {
+    id: 'projects',
+    index: '03',
+    kicker: 'PROJECTS',
+    title: 'Selected Work',
+    subtitle: 'Slide horizontally to browse previews. Click any card to inspect architecture notes and details.',
+  },
+)
 
-const emit = defineEmits(['select-project'])
+const emit = defineEmits<{
+  'select-project': [project: ProjectItem]
+}>()
 
-const trackRef = ref(null)
+const trackRef = ref<HTMLElement | null>(null)
 const activeIndex = ref(0)
 
-// Drag-to-scroll state for desktop mouse interaction
 const isDragging = ref(false)
 let dragStartX = 0
 let dragStartScrollLeft = 0
 let dragMoved = false
 
-const formattedActive = computed(() => String(activeIndex.value + 1).padStart(2, '0'))
+const formattedActive = computed(() =>
+  props.projects.length ? String(activeIndex.value + 1).padStart(2, '0') : '00',
+)
 const formattedTotal = computed(() => String(props.projects.length).padStart(2, '0'))
 
 function getSlideStride() {
   const track = trackRef.value
   if (!track) return 560
-  const firstCard = track.querySelector('.project-slide')
+  const firstCard = track.querySelector('.project-slide') as HTMLElement | null
   if (!firstCard) return 560
   const styles = window.getComputedStyle(track)
   const gap = parseFloat(styles.columnGap || styles.gap || '24')
@@ -35,7 +49,7 @@ function getSlideStride() {
 
 function updateActiveIndex() {
   const track = trackRef.value
-  if (!track) return
+  if (!track || !props.projects.length) return
   const stride = getSlideStride()
   if (stride <= 0) return
 
@@ -49,31 +63,32 @@ function updateActiveIndex() {
   activeIndex.value = Math.max(0, Math.min(props.projects.length - 1, nextIdx))
 }
 
-function scrollToSlide(index) {
+function scrollToSlide(index: number) {
   const track = trackRef.value
-  if (!track) return
+  if (!track || !props.projects.length) return
   const clamped = Math.max(0, Math.min(props.projects.length - 1, index))
   const stride = getSlideStride()
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   track.scrollTo({
     left: clamped * stride,
-    behavior: prefersReduced ? 'auto' : 'smooth'
+    behavior: prefersReduced ? 'auto' : 'smooth',
   })
   activeIndex.value = clamped
 }
 
 function goPrev() {
+  if (!props.projects.length) return
   const target = activeIndex.value <= 0 ? props.projects.length - 1 : activeIndex.value - 1
   scrollToSlide(target)
 }
 
 function goNext() {
+  if (!props.projects.length) return
   const target = activeIndex.value >= props.projects.length - 1 ? 0 : activeIndex.value + 1
   scrollToSlide(target)
 }
 
-function onPointerDown(event) {
-  // Only handle primary mouse drag (keep native touch swipe untouched)
+function onPointerDown(event: PointerEvent) {
   if (event.pointerType !== 'mouse' || event.button !== 0) return
   const track = trackRef.value
   if (!track) return
@@ -83,7 +98,7 @@ function onPointerDown(event) {
   dragStartScrollLeft = track.scrollLeft
 }
 
-function onPointerMove(event) {
+function onPointerMove(event: PointerEvent) {
   if (!isDragging.value || !trackRef.value) return
   const deltaX = event.clientX - dragStartX
   if (Math.abs(deltaX) > 6) {
@@ -100,7 +115,7 @@ function onPointerUp() {
   }, 40)
 }
 
-function handleCardClick(project) {
+function handleCardClick(project: ProjectItem) {
   if (dragMoved) return
   emit('select-project', project)
 }
@@ -117,20 +132,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section id="projects" class="section projects-section" aria-labelledby="projects-heading">
+  <section :id="id" class="section projects-section" :aria-labelledby="`${id}-heading`">
     <div class="section-header">
       <div>
         <p class="section-kicker">
-          <span class="section-kicker-index">03</span>
-          <span>PROJECTS</span>
+          <span class="section-kicker-index">{{ index }}</span>
+          <span>{{ kicker }}</span>
         </p>
-        <h2 id="projects-heading" class="section-title">Selected Work</h2>
-        <p class="section-subtitle">
-          Slide horizontally to browse previews. Click any project to watch the video walkthrough and inspect technical notes.
-        </p>
+        <h2 :id="`${id}-heading`" class="section-title">{{ title }}</h2>
+        <p class="section-subtitle">{{ subtitle }}</p>
       </div>
 
-      <div class="slider-controls">
+      <div v-if="projects.length" class="slider-controls">
         <span class="slide-counter" aria-live="polite">
           <strong class="counter-current">{{ formattedActive }}</strong>
           <span class="counter-sep">/</span>
@@ -139,7 +152,6 @@ onBeforeUnmount(() => {
 
         <div class="slider-arrows">
           <button
-            id="projects-prev-btn"
             type="button"
             class="arrow-btn"
             aria-label="Previous project"
@@ -148,7 +160,6 @@ onBeforeUnmount(() => {
             <ChevronLeft :size="17" :stroke-width="1.8" />
           </button>
           <button
-            id="projects-next-btn"
             type="button"
             class="arrow-btn"
             aria-label="Next project"
@@ -160,98 +171,116 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Horizontal Scroll-Snap Carousel -->
-    <div
-      ref="trackRef"
-      class="projects-track"
-      :class="{ 'is-dragging': isDragging }"
-      role="region"
-      aria-label="Projects horizontal slider"
-      tabindex="0"
-      @scroll.passive="updateActiveIndex"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @keydown.left.prevent="goPrev"
-      @keydown.right.prevent="goNext"
-    >
-      <article
-        v-for="project in projects"
-        :key="project.id"
-        :id="`project-card-${project.id}`"
-        class="project-slide"
-        role="button"
+    <div v-if="!projects.length" class="projects-empty">
+      <p>No published entries in this section yet.</p>
+    </div>
+
+    <template v-else>
+      <div
+        ref="trackRef"
+        class="projects-track"
+        :class="{ 'is-dragging': isDragging }"
+        role="region"
+        aria-label="Projects horizontal slider"
         tabindex="0"
-        :aria-label="`Open video preview and details for ${project.title}`"
-        @click="handleCardClick(project)"
-        @keydown.enter.prevent="handleCardClick(project)"
-        @keydown.space.prevent="handleCardClick(project)"
+        @scroll.passive="updateActiveIndex"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @keydown.left.prevent="goPrev"
+        @keydown.right.prevent="goNext"
       >
-        <div class="slide-media">
-          <img
-            :src="project.image"
-            :alt="`${project.title} interface preview`"
-            class="slide-image"
-            loading="eager"
-            draggable="false"
-          />
-
-          <span class="media-duration">
-            <Play :size="10" :stroke-width="2" fill="currentColor" aria-hidden="true" />
-            <span>{{ project.videoDuration }}</span>
-          </span>
-
-          <span class="play-hover-indicator" aria-hidden="true">
-            <Play :size="18" :stroke-width="2" fill="currentColor" />
-          </span>
-        </div>
-
-        <div class="slide-body">
-          <div class="slide-meta">
-            <span class="slide-category">{{ project.category }}</span>
-            <span class="slide-year">{{ project.year }}</span>
+        <article
+          v-for="project in projects"
+          :key="project.id"
+          :id="`project-card-${project.id}`"
+          class="project-slide"
+          role="button"
+          tabindex="0"
+          :aria-label="`Open details for ${project.title}`"
+          @click="handleCardClick(project)"
+          @keydown.enter.prevent="handleCardClick(project)"
+          @keydown.space.prevent="handleCardClick(project)"
+        >
+          <div v-if="project.image" class="slide-media">
+            <img
+              :src="project.image"
+              :alt="`${project.title} preview`"
+              class="slide-image"
+              loading="lazy"
+              draggable="false"
+            />
+            <span v-if="project.videoDuration" class="media-duration">
+              <Play :size="10" :stroke-width="2" fill="currentColor" aria-hidden="true" />
+              <span>{{ project.videoDuration }}</span>
+            </span>
           </div>
 
-          <div class="slide-heading-row">
-            <div>
-              <h3 class="slide-title">{{ project.title }}</h3>
-              <p class="slide-subtitle">{{ project.subtitle }}</p>
+          <div v-else class="slide-spec-banner" aria-hidden="true">
+            <div class="spec-banner-top">
+              <span class="spec-index">{{ project.index }}</span>
+              <span class="spec-badge">{{ project.category }}</span>
             </div>
-            <ArrowUpRight :size="18" :stroke-width="1.75" class="slide-open-icon" aria-hidden="true" />
+            <ul v-if="project.specLines?.length" class="spec-lines">
+              <li v-for="(line, lIdx) in project.specLines" :key="lIdx">
+                {{ line }}
+              </li>
+            </ul>
           </div>
 
-          <p class="slide-description">{{ project.shortDescription }}</p>
+          <div class="slide-body">
+            <div class="slide-meta">
+              <span class="slide-category">{{ project.category }}</span>
+              <span class="slide-year">{{ project.year }}</span>
+            </div>
 
-          <ul class="inline-meta-list slide-tags">
-            <li v-for="tech in project.techStack.slice(0, 4)" :key="tech">
-              {{ tech }}
-            </li>
-            <li v-if="project.techStack.length > 4">
-              +{{ project.techStack.length - 4 }}
-            </li>
-          </ul>
-        </div>
-      </article>
-    </div>
+            <div class="slide-heading-row">
+              <div>
+                <h3 class="slide-title">{{ project.title }}</h3>
+                <p class="slide-subtitle">{{ project.subtitle }}</p>
+              </div>
+              <ArrowUpRight :size="18" :stroke-width="1.75" class="slide-open-icon" aria-hidden="true" />
+            </div>
 
-    <!-- Minimal Pagination Indicators -->
-    <div class="slider-dots" role="tablist" aria-label="Choose project slide">
-      <button
-        v-for="(project, idx) in projects"
-        :key="project.id"
-        :id="`project-dot-${idx}`"
-        type="button"
-        role="tab"
-        class="slider-dot"
-        :class="{ 'is-active': activeIndex === idx }"
-        :aria-selected="activeIndex === idx"
-        :aria-label="`Show ${project.title}`"
-        @click="scrollToSlide(idx)"
-      ></button>
-    </div>
+            <p class="slide-description">{{ project.shortDescription }}</p>
+
+            <ul class="inline-meta-list slide-tags">
+              <li v-for="tech in project.techStack.slice(0, 4)" :key="tech">
+                {{ tech }}
+              </li>
+              <li v-if="project.techStack.length > 4">
+                +{{ project.techStack.length - 4 }}
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="slider-dots" role="tablist" aria-label="Choose project slide">
+        <button
+          v-for="(project, idx) in projects"
+          :key="project.id"
+          type="button"
+          role="tab"
+          class="slider-dot"
+          :class="{ 'is-active': activeIndex === idx }"
+          :aria-selected="activeIndex === idx"
+          :aria-label="`Show ${project.title}`"
+          @click="scrollToSlide(idx)"
+        ></button>
+      </div>
+    </template>
   </section>
 </template>
 
 <style scoped>
+.projects-empty {
+  padding: 2.5rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-medium);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 .slider-controls {
   display: inline-flex;
   align-items: center;
@@ -290,18 +319,9 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: transparent;
   border: 1px solid var(--border-medium);
   color: var(--text-secondary);
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.12s var(--ease-out);
-}
-
-.arrow-btn:active {
-  transform: scale(0.95);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .arrow-btn:hover {
@@ -310,7 +330,6 @@ onBeforeUnmount(() => {
   color: var(--text-primary);
 }
 
-/* Horizontal Scroll-Snap Carousel */
 .projects-track {
   display: flex;
   gap: 1.5rem;
@@ -320,7 +339,6 @@ onBeforeUnmount(() => {
   padding: 0.25rem 0.15rem 1rem;
   cursor: grab;
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 .projects-track::-webkit-scrollbar {
@@ -335,7 +353,7 @@ onBeforeUnmount(() => {
 }
 
 .project-slide {
-  flex: 0 0 min(78%, 600px);
+  flex: 0 0 min(78%, 540px);
   scroll-snap-align: start;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -344,9 +362,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition:
-    border-color 0.22s ease,
-    background-color 0.22s ease;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
 .project-slide:hover {
@@ -366,12 +382,6 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s var(--ease-out), opacity 0.25s ease;
-}
-
-.project-slide:hover .slide-image {
-  transform: scale(1.02);
-  opacity: 0.85;
 }
 
 .media-duration {
@@ -388,38 +398,53 @@ onBeforeUnmount(() => {
   background-color: rgba(17, 17, 16, 0.88);
   border: 1px solid var(--border-medium);
   color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
 }
 
-/* Clean play affordance appears on hover instead of obstructing screenshot */
-.play-hover-indicator {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.92);
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background-color: var(--text-primary);
-  color: var(--text-on-ivory);
-  display: inline-flex;
+.slide-spec-banner {
+  padding: 1.25rem 1.45rem;
+  background: linear-gradient(180deg, #141412 0%, #171715 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.spec-banner-top {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  padding-left: 2px;
-  opacity: 0;
-  transition:
-    opacity 0.22s ease,
-    transform 0.28s var(--ease-out);
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.project-slide:hover .play-hover-indicator,
-.project-slide:focus-visible .play-hover-indicator {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
+.spec-index {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+.spec-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.spec-lines {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 .slide-body {
-  padding: clamp(1.25rem, 2.2vw, 1.55rem);
+  padding: clamp(1.2rem, 2.2vw, 1.5rem);
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -455,7 +480,7 @@ onBeforeUnmount(() => {
 
 .slide-title {
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.6rem);
   font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -464,7 +489,7 @@ onBeforeUnmount(() => {
 
 .slide-subtitle {
   margin-top: 0.22rem;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   color: var(--text-secondary);
 }
 
@@ -488,12 +513,11 @@ onBeforeUnmount(() => {
 }
 
 .slide-tags {
-  margin-top: 1.2rem;
-  padding-top: 0.95rem;
+  margin-top: auto;
+  padding-top: 1.15rem;
   border-top: 1px solid var(--border-subtle);
 }
 
-/* Minimal Pagination Bars */
 .slider-dots {
   margin-top: 1.1rem;
   display: flex;
@@ -507,10 +531,6 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-pill);
   background-color: var(--border-medium);
   transition: width 0.25s var(--ease-out), background-color 0.2s ease;
-}
-
-.slider-dot:hover {
-  background-color: var(--border-strong);
 }
 
 .slider-dot.is-active {

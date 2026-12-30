@@ -1,23 +1,38 @@
-<script setup>
-import { Briefcase, FolderKanban, GraduationCap, User } from '@lucide/vue'
+<script setup lang="ts">
+import {
+  Activity,
+  Atom,
+  BookOpen,
+  Briefcase,
+  FolderKanban,
+  GraduationCap,
+  Sparkles,
+  User,
+} from '@lucide/vue'
+import type { Component } from 'vue'
+import type { SidebarNavItem } from '~/data/types'
 
-const props = defineProps({
-  activeSection: {
-    type: String,
-    required: true
-  }
-})
+const props = defineProps<{
+  activeSection: string
+  items: SidebarNavItem[]
+}>()
 
-const emit = defineEmits(['navigate'])
+const emit = defineEmits<{
+  navigate: [id: string]
+}>()
 
-const navItems = [
-  { id: 'summary', label: 'Summary', icon: User },
-  { id: 'experience', label: 'Experience', icon: Briefcase },
-  { id: 'projects', label: 'Projects', icon: FolderKanban },
-  { id: 'education', label: 'Education', icon: GraduationCap }
-]
+const iconMap: Record<SidebarNavItem['icon'], Component> = {
+  User,
+  Briefcase,
+  FolderKanban,
+  GraduationCap,
+  Atom,
+  Activity,
+  BookOpen,
+  Sparkles,
+}
 
-function handleClick(id) {
+function handleClick(id: string) {
   emit('navigate', id)
 }
 </script>
@@ -26,7 +41,7 @@ function handleClick(id) {
   <aside class="floating-sidebar" aria-label="Section navigation">
     <nav class="sidebar-dock">
       <button
-        v-for="item in navItems"
+        v-for="item in props.items"
         :key="item.id"
         :id="`nav-btn-${item.id}`"
         type="button"
@@ -36,7 +51,7 @@ function handleClick(id) {
         :aria-current="props.activeSection === item.id ? 'location' : undefined"
         @click="handleClick(item.id)"
       >
-        <component :is="item.icon" :size="17" :stroke-width="1.75" class="sidebar-icon" />
+        <component :is="iconMap[item.icon]" :size="17" :stroke-width="1.75" class="sidebar-icon" />
         <span class="sidebar-tooltip" role="tooltip">
           {{ item.label }}
         </span>
@@ -107,7 +122,6 @@ function handleClick(id) {
   background-color: var(--accent);
 }
 
-/* Minimal tooltip appearing to the left of the dock */
 .sidebar-tooltip {
   position: absolute;
   right: calc(100% + 12px);
@@ -134,7 +148,6 @@ function handleClick(id) {
   transform: translateY(-50%) translateX(0);
 }
 
-/* Mobile bottom dock */
 @media (max-width: 768px) {
   .floating-sidebar {
     right: 50%;
