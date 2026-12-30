@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
         index="04"
         kicker="GITHUB ACTIVITY"
         title="Shipping Consistency"
-        subtitle="Anonymized daily metrics for Qosam217 generated every 24 hours by GitHub Actions into a static JSON file."
+        subtitle="Anonymized daily metrics from personal Github generated every 24 hours by GitHub Actions into a static JSON file."
       />
 
       <TimelineSection
