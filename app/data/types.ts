@@ -62,7 +62,7 @@ export interface ProjectItem {
 
 export interface TrackCard {
   index: string
-  to: '/engineering' | '/programmer' | '/personal'
+  to: '/engineer' | '/programmer' | '/personal'
   label: string
   title: string
   description: string

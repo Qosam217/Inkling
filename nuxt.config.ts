@@ -40,7 +40,7 @@ export default defineNuxtConfig({
     preset: process.env.NITRO_PRESET || (process.env.VERCEL ? 'vercel' : undefined),
     prerender: {
       crawlLinks: false,
-      routes: ['/', '/engineering', '/programmer', '/personal', '/sitemap.xml'],
+      routes: ['/', '/engineer', '/programmer', '/personal', '/sitemap.xml'],
       ignore: ['/login', '/studio', '/studio/**', '/api/**'],
     },
   },
@@ -48,7 +48,7 @@ export default defineNuxtConfig({
   routeRules: {
     // Public routes — static prerendered HTML, zero DB connection
     '/': { prerender: true },
-    '/engineering': { prerender: true },
+    '/engineer': { prerender: true },
     '/programmer': { prerender: true },
     '/personal': { prerender: true },
     '/sitemap.xml': { prerender: true },

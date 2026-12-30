@@ -1,4 +1,4 @@
-const PUBLIC_ROUTES = ['/', '/engineering', '/programmer', '/personal'] as const
+const PUBLIC_ROUTES = ['/', '/engineer', '/programmer', '/personal'] as const
 
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig(event)

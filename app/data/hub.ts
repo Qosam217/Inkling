@@ -19,7 +19,7 @@ export const hubProfile = {
 export const portfolioTracks: TrackCard[] = [
   {
     index: '01',
-    to: '/engineering',
+    to: '/engineer',
     label: 'Technical Discipline',
     title: 'Engineering',
     description: 'Nuclear engineering foundations, Monte Carlo neutronics simulations, thermal-hydraulic analysis, and sustainable energy system modeling.',

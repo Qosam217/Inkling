@@ -166,7 +166,7 @@ export const programmerProjects: ProjectItem[] = [
     overview:
       'Designed to prove security-by-architecture on the web: every public route compiles to database-free HTML served from CDN, while private research notes, PDF/dataset attachments, and project maintenance tracking stay behind server-enforced auth guards and PostgreSQL RLS.',
     highlights: [
-      'Zero Supabase SDK or runtime database calls on public routes (/, /engineering, /programmer, /personal).',
+      'Zero Supabase SDK or runtime database calls on public routes (/, /engineer, /programmer, /personal).',
       '24-hour GitHub Actions pipeline emitting anonymized static JSON with atomic fallback protection.',
       'Single-admin private studio with short-lived Signed URLs and domain-allowlisted sandboxed embeds.',
     ],
