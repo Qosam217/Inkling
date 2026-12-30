@@ -24,9 +24,9 @@ jobs:
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
           GITHUB_USERNAME: Qosam217
-          EXCLUDED_ORGS: ${{ secrets.EXCLUDED_ORGS }}
-          EXCLUDED_REPOS: ${{ secrets.EXCLUDED_REPOS }}
-          REPO_CATEGORY_MAP: ${{ secrets.REPO_CATEGORY_MAP }}
+          EXCLUDED_ORGS: ${{ vars.EXCLUDED_ORGS }}
+          EXCLUDED_REPOS: ${{ vars.EXCLUDED_REPOS }}
+          REPO_CATEGORY_MAP: ${{ vars.REPO_CATEGORY_MAP }}
           OUTPUT_PATH: public/data/github-activity.json
         run: node scripts/fetch-github-activity.mjs
 
