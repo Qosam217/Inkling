@@ -38,6 +38,7 @@ export default defineEventHandler(async (event) => {
 
   const { data, error } = await req
   if (error) {
+    console.error('[studio-api] GET /api/studio/posts query failed:', error.code || 'unknown', error.message)
     throw createError({ statusCode: 500, statusMessage: error.message })
   }
 

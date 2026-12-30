@@ -34,6 +34,20 @@ const loading = ref(false)
 const saving = ref(false)
 const errorMsg = ref('')
 
+function extractError(err: unknown, fallback: string) {
+  const e = err as {
+    data?: { statusMessage?: string; message?: string }
+    statusMessage?: string
+    message?: string
+    statusCode?: number
+    response?: { status?: number }
+  }
+  if (e?.statusCode === 401 || e?.response?.status === 401) {
+    navigateTo('/login', { external: true })
+  }
+  return e?.data?.statusMessage || e?.data?.message || e?.statusMessage || e?.message || fallback
+}
+
 async function loadPosts() {
   loading.value = true
   errorMsg.value = ''
@@ -48,7 +62,7 @@ async function loadPosts() {
     })
     posts.value = res.items || []
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to load posts.'
+    errorMsg.value = extractError(err, 'Failed to load posts.')
   } finally {
     loading.value = false
   }
@@ -61,7 +75,7 @@ async function selectPost(id: string) {
     selected.value = res.item
     attachments.value = res.attachments || []
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to load post detail.'
+    errorMsg.value = extractError(err, 'Failed to load post detail.')
   }
 }
 
@@ -91,7 +105,7 @@ async function savePost(payload: StudioPostRecord) {
     }
     await loadPosts()
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to save post.'
+    errorMsg.value = extractError(err, 'Failed to save post.')
   } finally {
     saving.value = false
   }
@@ -104,7 +118,7 @@ async function deletePost(id: string) {
     startNew()
     await loadPosts()
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to delete post.'
+    errorMsg.value = extractError(err, 'Failed to delete post.')
   }
 }
 

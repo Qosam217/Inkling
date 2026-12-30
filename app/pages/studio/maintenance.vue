@@ -12,13 +12,27 @@ const items = ref<MaintenanceItemRecord[]>([])
 const saving = ref(false)
 const errorMsg = ref('')
 
+function extractError(err: unknown, fallback: string) {
+  const e = err as {
+    data?: { statusMessage?: string; message?: string }
+    statusMessage?: string
+    message?: string
+    statusCode?: number
+    response?: { status?: number }
+  }
+  if (e?.statusCode === 401 || e?.response?.status === 401) {
+    navigateTo('/login', { external: true })
+  }
+  return e?.data?.statusMessage || e?.data?.message || e?.statusMessage || e?.message || fallback
+}
+
 async function loadItems() {
   errorMsg.value = ''
   try {
     const res = await $fetch<{ items: MaintenanceItemRecord[] }>('/api/studio/maintenance')
     items.value = res.items || []
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to load maintenance items.'
+    errorMsg.value = extractError(err, 'Failed to load maintenance items.')
   }
 }
 
@@ -39,7 +53,7 @@ async function saveItem(payload: MaintenanceItemRecord) {
     }
     await loadItems()
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to save project item.'
+    errorMsg.value = extractError(err, 'Failed to save project item.')
   } finally {
     saving.value = false
   }
@@ -54,7 +68,7 @@ async function quickStatus(id: string, status: MaintenanceItemRecord['status']) 
     })
     await loadItems()
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to update status.'
+    errorMsg.value = extractError(err, 'Failed to update status.')
   }
 }
 
@@ -64,7 +78,7 @@ async function deleteItem(id: string) {
     await $fetch(`/api/studio/maintenance/${id}`, { method: 'DELETE' })
     await loadItems()
   } catch (err: unknown) {
-    errorMsg.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage || 'Failed to delete item.'
+    errorMsg.value = extractError(err, 'Failed to delete item.')
   }
 }
 

@@ -22,7 +22,7 @@ async function handleLogin() {
         password: password.value,
       },
     })
-    await navigateTo('/studio')
+    await navigateTo('/studio', { external: true })
   } catch (err: unknown) {
     const message = (err as { data?: { statusMessage?: string }; statusMessage?: string })?.data?.statusMessage
       || (err as { statusMessage?: string })?.statusMessage

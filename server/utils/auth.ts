@@ -11,11 +11,20 @@ export interface StudioAdminSession {
   accessToken: string
 }
 
-function cookieBaseOptions(maxAge: number) {
+function isSecureRequest(event: H3Event): boolean {
+  if (process.env.VERCEL === '1') return true
+  try {
+    return getRequestProtocol(event, { xForwardedProto: true }) === 'https'
+  } catch {
+    return process.env.NODE_ENV === 'production'
+  }
+}
+
+function cookieBaseOptions(event: H3Event, maxAge: number) {
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
+    secure: isSecureRequest(event),
     path: '/',
     maxAge,
   }
@@ -30,8 +39,8 @@ export function setStudioSessionCookies(
   const accessTtl = typeof expiresInSeconds === 'number' && expiresInSeconds > 0
     ? Math.min(expiresInSeconds, 60 * 60)
     : 60 * 60
-  setCookie(event, ACCESS_TOKEN_COOKIE, accessToken, cookieBaseOptions(accessTtl))
-  setCookie(event, REFRESH_TOKEN_COOKIE, refreshToken, cookieBaseOptions(60 * 60 * 24 * 7))
+  setCookie(event, ACCESS_TOKEN_COOKIE, accessToken, cookieBaseOptions(event, accessTtl))
+  setCookie(event, REFRESH_TOKEN_COOKIE, refreshToken, cookieBaseOptions(event, 60 * 60 * 24 * 7))
 }
 
 export function clearStudioSessionCookies(event: H3Event) {

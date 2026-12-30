@@ -31,7 +31,21 @@ onMounted(async () => {
     posts.value = postsRes.items || []
     maintenance.value = maintRes.items || []
   } catch (err: unknown) {
-    loadError.value = (err as { data?: { statusMessage?: string } })?.data?.statusMessage
+    const e = err as {
+      data?: { statusMessage?: string; message?: string }
+      statusMessage?: string
+      message?: string
+      statusCode?: number
+      response?: { status?: number }
+    }
+    if (e?.statusCode === 401 || e?.response?.status === 401) {
+      await navigateTo('/login', { external: true })
+      return
+    }
+    loadError.value = e?.data?.statusMessage
+      || e?.data?.message
+      || e?.statusMessage
+      || e?.message
       || 'Could not load studio summary.'
   } finally {
     loading.value = false
