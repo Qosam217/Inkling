@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
 
   const email = parsed.data.email.toLowerCase()
   const config = useRuntimeConfig(event)
-  const configuredAdminEmail = String(config.adminEmail || '').trim().toLowerCase()
+  const configuredAdminEmail = String(config.adminEmail || process.env.ADMIN_EMAIL || '').trim().toLowerCase()
 
   if (configuredAdminEmail && email !== configuredAdminEmail) {
     throw createError({

@@ -3,9 +3,9 @@ import type { H3Event } from 'h3'
 
 export function getSupabaseConfig(event?: H3Event) {
   const config = event ? useRuntimeConfig(event) : useRuntimeConfig()
-  const supabaseUrl = String(config.supabaseUrl || '').trim()
-  const supabaseAnonKey = String(config.supabaseAnonKey || '').trim()
-  const supabaseServiceRoleKey = String(config.supabaseServiceRoleKey || '').trim()
+  const supabaseUrl = String(config.supabaseUrl || process.env.SUPABASE_URL || '').trim()
+  const supabaseAnonKey = String(config.supabaseAnonKey || process.env.SUPABASE_ANON_KEY || '').trim()
+  const supabaseServiceRoleKey = String(config.supabaseServiceRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()
 
   if (!supabaseUrl || !supabaseAnonKey) {
     throw createError({

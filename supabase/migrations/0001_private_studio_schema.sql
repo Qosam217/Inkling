@@ -30,6 +30,8 @@ create table if not exists public.admin_profiles (
 alter table public.admin_profiles enable row level security;
 
 revoke all on table public.admin_profiles from anon, public;
+grant usage on schema public to authenticated;
+grant select on table public.admin_profiles to authenticated;
 
 create or replace function public.is_admin()
 returns boolean
@@ -42,7 +44,7 @@ as $$
     select 1
     from public.admin_profiles ap
     where ap.user_id = auth.uid()
-      and lower(ap.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+      and lower(trim(ap.email)) = lower(trim(coalesce(auth.jwt() ->> 'email', '')))
   );
 $$;
 
@@ -54,7 +56,7 @@ create policy "admin_profiles_select_own"
 on public.admin_profiles for select to authenticated
 using (
   user_id = auth.uid()
-  and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  and lower(trim(email)) = lower(trim(coalesce(auth.jwt() ->> 'email', '')))
 );
 
 -- ----------------------------------------------------------------------------
@@ -115,6 +117,7 @@ for each row execute function public.set_updated_at();
 
 alter table public.posts enable row level security;
 revoke all on table public.posts from anon, public;
+grant select, insert, update, delete on table public.posts to authenticated;
 
 drop policy if exists "posts_admin_select" on public.posts;
 create policy "posts_admin_select" on public.posts for select to authenticated
@@ -165,6 +168,7 @@ create index if not exists idx_post_attachments_owner_id on public.post_attachme
 
 alter table public.post_attachments enable row level security;
 revoke all on table public.post_attachments from anon, public;
+grant select, insert, update, delete on table public.post_attachments to authenticated;
 
 drop policy if exists "post_attachments_admin_select" on public.post_attachments;
 create policy "post_attachments_admin_select" on public.post_attachments for select to authenticated
@@ -227,6 +231,7 @@ for each row execute function public.set_updated_at();
 
 alter table public.maintenance_items enable row level security;
 revoke all on table public.maintenance_items from anon, public;
+grant select, insert, update, delete on table public.maintenance_items to authenticated;
 
 drop policy if exists "maintenance_admin_select" on public.maintenance_items;
 create policy "maintenance_admin_select" on public.maintenance_items for select to authenticated
